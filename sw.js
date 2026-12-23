@@ -1,5 +1,5 @@
 /* বাংলা কুইজ — offline cache */
-var CACHE = "bq-v1.2.0";
+var CACHE = "bq-v1.3.0";
 var ASSETS = [
   "./",
   "./index.html",
