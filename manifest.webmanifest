@@ -1,0 +1,43 @@
+{
+  "name": "বাংলা কুইজ — GK Quiz",
+  "short_name": "বাংলা কুইজ",
+  "description": "বাংলা সাধারণ জ্ঞান কুইজ — সঠিক উত্তরে সবুজ, ভুল উত্তরে লাল। ইনস্টল করে অফলাইনেও খেলুন।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "/Bengali-quiz/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "categories": [
+    "education",
+    "games",
+    "trivia"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

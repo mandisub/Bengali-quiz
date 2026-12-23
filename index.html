@@ -4,7 +4,14 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0f172a" />
+<meta name="description" content="বাংলা সাধারণ জ্ঞান কুইজ — সঠিক উত্তরে সবুজ, ভুল উত্তরে লাল। ইনস্টল করে অফলাইনেও খেলুন।" />
 <title>বাংলা কুইজ — GK Quiz</title>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icon-192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="বাংলা কুইজ" />
 <style>
   :root{
     --bg:#0f172a;
@@ -49,7 +56,6 @@
     border:1px solid rgba(255,255,255,.12);
   }
 
-  /* ---------- top bar ---------- */
   .top{
     display:flex;align-items:center;justify-content:space-between;
     gap:10px;padding:14px 16px 10px;
@@ -61,7 +67,6 @@
     background:var(--accent-soft);padding:6px 12px;border-radius:999px;white-space:nowrap;
   }
 
-  /* ---------- progress + timer ---------- */
   .meta{padding:0 16px}
   .meta-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:7px}
   .timer-wrap{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
@@ -72,9 +77,9 @@
   .tbar{margin-top:7px;height:4px}
   .tbar > i{background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .25s linear}
 
-  /* ---------- question ---------- */
   .q{padding:16px}
-  .qnum{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:6px}
+  .qnum{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .qnum .pill{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800}
   .qtext{font-size:19px;line-height:1.55;font-weight:700;margin:0 0 14px}
 
   .opts{display:grid;gap:9px}
@@ -93,7 +98,6 @@
   .opt .mark{margin-left:auto;font-weight:800;font-size:16px;opacity:0;transition:opacity .18s}
   .opt:disabled{cursor:default}
 
-  /* locked states */
   .opt.correct{background:var(--green-soft);border-color:var(--green);color:#0b5c2e}
   .opt.correct .key{background:var(--green);border-color:var(--green);color:#fff}
   .opt.correct .mark{opacity:1;color:var(--green)}
@@ -101,9 +105,7 @@
   .opt.wrong .key{background:var(--red);border-color:var(--red);color:#fff}
   .opt.wrong .mark{opacity:1;color:var(--red)}
   .opt.dim{opacity:.55}
-  .opt.locked:hover{background:inherit}
 
-  /* ---------- explanation ---------- */
   .exp{
     margin-top:12px;padding:11px 13px;border-radius:12px;
     background:#f1f5f9;border-left:4px solid var(--accent);
@@ -117,7 +119,6 @@
   .verdict.no{color:var(--red)}
   @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 
-  /* ---------- footer / next ---------- */
   .foot{display:flex;align-items:center;gap:10px;padding:0 16px 16px}
   .hint{font-size:12px;color:var(--muted);flex:1}
   .btn{
@@ -130,7 +131,6 @@
   .btn:active{transform:scale(.97)}
   .btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
 
-  /* ---------- result ---------- */
   .result{padding:26px 20px 24px;text-align:center;display:none}
   .result.show{display:block;animation:pop .3s ease}
   .ring{
@@ -146,18 +146,32 @@
   .ring .val small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:0}
   .rtitle{font-size:21px;font-weight:800;margin:0 0 4px}
   .rsub{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.55}
-  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
   .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 6px}
   .stat b{display:block;font-size:18px}
   .stat span{font-size:11.5px;color:var(--muted);font-weight:600}
   .stat.g b{color:var(--green)} .stat.r b{color:var(--red)} .stat.b b{color:var(--accent)}
   .result .btn{width:100%}
+  .pool{font-size:12px;color:var(--muted);margin:0 0 14px}
+  .pool b{color:var(--accent)}
 
-  /* ---------- stamp ---------- */
   .stamp{
     text-align:center;font-size:11px;color:#94a3b8;margin-top:12px;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3px;
   }
+
+  /* install */
+  .install-bar{margin-top:12px;text-align:center;display:none}
+  .install-bar.show{display:block}
+  .install-btn{
+    font-family:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+    color:#e2e8f0;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.28);
+    padding:10px 18px;border-radius:999px;backdrop-filter:blur(6px);
+  }
+  .install-btn:active{transform:scale(.98)}
+  .ios-tip{font-size:11.5px;color:#94a3b8;margin-top:8px;line-height:1.5}
+  .ios-tip b{color:#cbd5e1}
+
   @media (max-width:380px){
     .qtext{font-size:17.5px}
     .opt{font-size:14.5px}
@@ -168,13 +182,11 @@
 <div class="shell">
   <div class="card" id="card">
 
-    <!-- top -->
     <div class="top">
       <div class="brand"><span class="dot"></span>বাংলা কুইজ</div>
       <div class="score" id="scoreChip">স্কোর ০</div>
     </div>
 
-    <!-- meta -->
     <div class="meta" id="metaBlock">
       <div class="meta-row">
         <span id="progressText">প্রশ্ন ১ / ১০</span>
@@ -184,7 +196,6 @@
       <div class="bar tbar"><i id="timeBar" style="width:100%"></i></div>
     </div>
 
-    <!-- question -->
     <div class="q" id="qBlock">
       <div class="qnum" id="qCat">সাধারণ জ্ঞান</div>
       <h1 class="qtext" id="qText">প্রশ্ন লোড হচ্ছে…</h1>
@@ -192,13 +203,11 @@
       <div class="exp" id="exp"><span class="verdict" id="verdict"></span><span id="expText"></span></div>
     </div>
 
-    <!-- footer -->
     <div class="foot" id="footBlock">
       <span class="hint" id="hintText">একটি উত্তর বেছে নিন</span>
       <button class="btn" id="nextBtn" disabled>পরের প্রশ্ন →</button>
     </div>
 
-    <!-- result -->
     <div class="result" id="resultBlock">
       <div class="ring" id="ring"><div class="val" id="ringVal">০</div></div>
       <h2 class="rtitle" id="rTitle">দারুণ!</h2>
@@ -208,81 +217,212 @@
         <div class="stat r"><b id="stNo">০</b><span>ভুল</span></div>
         <div class="stat b"><b id="stTime">০</b><span>সেকেন্ড</span></div>
       </div>
-      <button class="btn" id="restartBtn">আবার শুরু করুন</button>
+      <p class="pool" id="poolInfo"></p>
+      <button class="btn" id="restartBtn">নতুন প্রশ্ন দিয়ে আবার</button>
     </div>
 
   </div>
-  <div class="stamp">build v1.0.0 · 2026-12-23</div>
+
+  <div class="install-bar" id="installBar">
+    <button class="install-btn" id="installBtn">⬇ অ্যাপ হিসেবে ইনস্টল করুন</button>
+    <div class="ios-tip" id="iosTip" style="display:none">
+      iPhone/iPad: <b>Share</b> → <b>Add to Home Screen</b> চাপুন
+    </div>
+  </div>
+
+  <div class="stamp">build v1.2.0 · 2026-12-23</div>
 </div>
 
 <script>
 (function(){
   "use strict";
 
-  /* ---------- questions ---------- */
+  /* ================= প্রশ্নভাণ্ডার ================= */
   var QUESTIONS = [
-    { q:"ভারতের জাতীয় পাখি কোনটি?",
-      o:["ময়ূর","কোকিল","টিয়া","বক"],
-      a:0,
+    { q:"ভারতের জাতীয় পাখি কোনটি?", o:["ময়ূর","কোকিল","টিয়া","বক"], a:0,
       e:"ভারতের জাতীয় পাখি ময়ূর (Peacock), ১৯৬৩ সালে এটিকে জাতীয় পাখির স্বীকৃতি দেওয়া হয়।" },
-
-    { q:"সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?",
-      o:["শনি","বৃহস্পতি","নেপচুন","পৃথিবী"],
-      a:1,
-      e:"বৃহস্পতি (Jupiter) সৌরজগতের সবচেয়ে বড় গ্রহ — এর ভর বাকি সব গ্রহের মিলিত ভরের প্রায় আড়াই গুণ।" },
-
-    { q:"তাজমহল কোন শহরে অবস্থিত?",
-      o:["দিল্লি","জয়পুর","আগ্রা","লখনউ"],
-      a:2,
-      e:"তাজমহল উত্তরপ্রদেশের আগ্রা শহরে, যমুনা নদীর তীরে অবস্থিত। শাহজাহান মমতাজ মহলের স্মৃতিতে এটি নির্মাণ করেন।" },
-
-    { q:"এক কিলোমিটারে কত মিটার?",
-      o:["১০০","১০০০","১০,০০০","১০০০০০"],
-      a:1,
-      e:"১ কিলোমিটার = ১০০০ মিটার। আর ১ কিলোমিটার = ০.৬২১ মাইল (প্রায়)।" },
-
-    { q:"কোন নদীকে 'বাংলার দুঃখ' বলা হয়?",
-      o:["গঙ্গা","দামোদর","হুগলি","তিস্তা"],
-      a:1,
+    { q:"সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?", o:["শনি","বৃহস্পতি","নেপচুন","পৃথিবী"], a:1,
+      e:"বৃহস্পতি (Jupiter) সবচেয়ে বড় গ্রহ — এর ভর বাকি সব গ্রহের মিলিত ভরের প্রায় আড়াই গুণ।" },
+    { q:"তাজমহল কোন শহরে অবস্থিত?", o:["দিল্লি","জয়পুর","আগ্রা","লখনউ"], a:2,
+      e:"তাজমহল উত্তরপ্রদেশের আগ্রা শহরে, যমুনা নদীর তীরে। শাহজাহান মমতাজ মহলের স্মৃতিতে এটি নির্মাণ করেন।" },
+    { q:"এক কিলোমিটারে কত মিটার?", o:["১০০","১০০০","১০,০০০","১,০০,০০০"], a:1,
+      e:"১ কিলোমিটার = ১০০০ মিটার, আর ১ কিলোমিটার ≈ ০.৬২১ মাইল।" },
+    { q:"কোন নদীকে 'বাংলার দুঃখ' বলা হয়?", o:["গঙ্গা","দামোদর","হুগলি","তিস্তা"], a:1,
       e:"দামোদর নদীকে 'বাংলার দুঃখ' বলা হয়, কারণ বর্ষায় এর বন্যায় বিস্তর ক্ষতি হত। পরে দামোদর ভ্যালি কর্পোরেশন গড়ে ওঠে।" },
+    { q:"মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?", o:["যকৃত","মস্তিষ্ক","ত্বক","ফুসফুস"], a:2,
+      e:"ত্বক (Skin) সবচেয়ে বড় অঙ্গ। শরীরের ভিতরে সবচেয়ে বড় অঙ্গ হলো যকৃত।" },
+    { q:"বিশ্বের সবচেয়ে বড় মহাসাগর কোনটি?", o:["আটলান্টিক","ভারত","প্রশান্ত","উত্তর"], a:2,
+      e:"প্রশান্ত মহাসাগর (Pacific) সবচেয়ে বড় ও গভীরতম মহাসাগর — পৃথিবীর জলভাগের প্রায় অর্ধেক।" },
+    { q:"স্বাধীন ভারতের প্রথম রাষ্ট্রপতি কে ছিলেন?", o:["জওহরলাল নেহরু","ড. রাজেন্দ্র প্রসাদ","ড. সর্বপল্লী রাধাকৃষ্ণণ","সর্দার প্যাটেল"], a:1,
+      e:"ড. রাজেন্দ্র প্রসাদ প্রথম রাষ্ট্রপতি (১৯৫০–১৯৬২)। নেহরু ছিলেন প্রথম প্রধানমন্ত্রী।" },
+    { q:"পানির রাসায়নিক সংকেত কী?", o:["CO₂","H₂O","O₂","NaCl"], a:1,
+      e:"পানির সংকেত H₂O — দুটি হাইড্রোজেন ও একটি অক্সিজেন পরমাণু।" },
+    { q:"সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?", o:["শুক্র","বুধ","মঙ্গল","পৃথিবী"], a:1,
+      e:"বুধ (Mercury) সূর্যের সবচেয়ে কাছের গ্রহ। সবচেয়ে উষ্ণ গ্রহ অবশ্য শুক্র।" },
 
-    { q:"মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?",
-      o:["যকৃত","মস্তিষ্ক","ত্বক","ফুসফুস"],
-      a:2,
-      e:"ত্বক (Skin) মানবদেহের সবচেয়ে বড় অঙ্গ। ভিতরের সবচেয়ে বড় অঙ্গ হলো যকৃত (Liver)।" },
+    { q:"ভারতের জাতীয় পশু কোনটি?", o:["হাতি","সিংহ","রয়েল বেঙ্গল টাইগার","গন্ডার"], a:2,
+      e:"রয়েল বেঙ্গল টাইগার ভারতের জাতীয় পশু, ১৯৭৩ সালে স্বীকৃত।" },
+    { q:"ভারতের জাতীয় ফুল কোনটি?", o:["পদ্ম","গোলাপ","জবা","শাপলা"], a:0,
+      e:"পদ্ম (Lotus) ভারতের জাতীয় ফুল — কাদায় ফুটেও সৌন্দর্য ধরে রাখে।" },
+    { q:"ভারতের রাজধানী কোন শহর?", o:["মুম্বই","নয়াদিল্লি","কলকাতা","চেন্নাই"], a:1,
+      e:"নয়াদিল্লি ভারতের রাজধানী, ১৯১১ সালে কলকাতার বদলে এটিকে রাজধানী করা হয়।" },
+    { q:"পশ্চিমবঙ্গের রাজধানী কোনটি?", o:["হাওড়া","কলকাতা","শিলিগুড়ি","দুর্গাপুর"], a:1,
+      e:"কলকাতা পশ্চিমবঙ্গের রাজধানী এবং ভারতের অন্যতম বড় শহর।" },
+    { q:"ভারত কোন সালে স্বাধীন হয়?", o:["১৯৪৫","১৯৪৭","১৯৫০","১৯৪২"], a:1,
+      e:"১৯৪৭ সালের ১৫ আগস্ট ভারত স্বাধীন হয়। ১৯৫০ সালের ২৬ জানুয়ারি সংবিধান কার্যকর হয়।" },
+    { q:"ভারতের সংবিধান কোন তারিখে কার্যকর হয়?", o:["১৫ আগস্ট ১৯৪৭","২৬ জানুয়ারি ১৯৫০","২৬ নভেম্বর ১৯৪৯","১ জানুয়ারি ১৯৫০"], a:1,
+      e:"২৬ জানুয়ারি ১৯৫০ থেকে সংবিধান কার্যকর — সেই দিনকেই প্রজাতন্ত্র দিবস বলা হয়।" },
+    { q:"ভারতের প্রথম প্রধানমন্ত্রী কে ছিলেন?", o:["জওহরলাল নেহরু","সর্দার প্যাটেল","ড. রাজেন্দ্র প্রসাদ","ড. আম্বেদকর"], a:0,
+      e:"জওহরলাল নেহরু ভারতের প্রথম প্রধানমন্ত্রী (১৯৪৭–১৯৬৪)।" },
+    { q:"সৌরজগতের সবচেয়ে ছোট গ্রহ কোনটি?", o:["বুধ","মঙ্গল","শুক্র","পৃথিবী"], a:0,
+      e:"বুধ (Mercury) সবচেয়ে ছোট গ্রহ — এর ব্যাস প্রায় ৪,৮৭৯ কিমি।" },
+    { q:"কোন গ্রহকে 'লাল গ্রহ' বলা হয়?", o:["শুক্র","মঙ্গল","বৃহস্পতি","বুধ"], a:1,
+      e:"মঙ্গলের মাটিতে আয়রন অক্সাইড (মরিচা) থাকায় এর রং লাল দেখায়।" },
+    { q:"পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ কোনটি?", o:["চাঁদ","সূর্য","মঙ্গল","শুক্র"], a:0,
+      e:"চাঁদ পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ, দূরত্ব প্রায় ৩,৮৪,৪০০ কিমি।" },
 
-    { q:"বিশ্বের সবচেয়ে বড় মহাসাগর কোনটি?",
-      o:["আটলান্টিক","ভারত","প্রশান্ত","উত্তর"],
-      a:2,
-      e:"প্রশান্ত মহাসাগর (Pacific Ocean) সবচেয়ে বড় ও গভীরতম মহাসাগর — পৃথিবীর মোট জলভাগের প্রায় অর্ধেক।" },
+    { q:"সূর্য আসলে কী?", o:["গ্রহ","নক্ষত্র","উপগ্রহ","ধূমকেতু"], a:1,
+      e:"সূর্য একটি নক্ষত্র (তারা) — তার কেন্দ্রে হাইড্রোজেন ফিউশনে শক্তি তৈরি হয়।" },
+    { q:"মানবদেহে রক্ত পাম্প করে কোন অঙ্গ?", o:["ফুসফুস","হৃদয়","যকৃত","বৃক্ক"], a:1,
+      e:"হৃদয় (Heart) একটি পাম্পের মতো সারা শরীরে রক্ত পাঠায়।" },
+    { q:"রক্তে অক্সিজেন বহন করে কোনটি?", o:["শ্বেত রক্তকণিকা","হিমোগ্লোবিন","প্লাজমা","অণুচক্রিকা"], a:1,
+      e:"লোহিত রক্তকণিকার হিমোগ্লোবিন অক্সিজেন বহন করে — এতে আয়রন থাকে।" },
+    { q:"মানবদেহের সবচেয়ে বড় হাড় কোনটি?", o:["ফিমার","হিউমেরাস","টিবিয়া","মেরুদণ্ড"], a:0,
+      e:"ফিমার বা ঊরুর হাড় (Femur) শরীরের সবচেয়ে বড় ও মজবুত হাড়।" },
+    { q:"ভিটামিন C-এর রাসায়নিক নাম কী?", o:["অ্যাসকরবিক অ্যাসিড","সাইট্রিক অ্যাসিড","ল্যাকটিক অ্যাসিড","ফলিক অ্যাসিড"], a:0,
+      e:"ভিটামিন C হলো অ্যাসকরবিক অ্যাসিড — লেবু, আমলকীতে পাওয়া যায়।" },
+    { q:"সূর্যালোকে শরীরে কোন ভিটামিন তৈরি হয়?", o:["ভিটামিন A","ভিটামিন B12","ভিটামিন C","ভিটামিন D"], a:3,
+      e:"সূর্যের UVB রশ্মি ত্বকে ভিটামিন D তৈরি করতে সাহায্য করে।" },
+    { q:"পৃথিবীর সবচেয়ে দ্রুতগামী স্থলপ্রাণী কোনটি?", o:["ঘোড়া","চিতা","সিংহ","হরিণ"], a:1,
+      e:"চিতা ঘণ্টায় প্রায় ১০০–১২০ কিমি বেগে ছুটতে পারে।" },
+    { q:"পৃথিবীর সবচেয়ে বড় প্রাণী কোনটি?", o:["হাতি","নীল তিমি","জিরাফ","গন্ডার"], a:1,
+      e:"নীল তিমি (Blue Whale) সবচেয়ে বড় প্রাণী — দৈর্ঘ্যে ৩০ মিটার পর্যন্ত।" },
+    { q:"নিচের কোন পাখি উড়তে পারে না?", o:["কাক","উটপাখি","টিয়া","চড়ুই"], a:1,
+      e:"উটপাখি (Ostrich) উড়তে পারে না, তবে ঘণ্টায় প্রায় ৭০ কিমি বেগে ছুটতে পারে।" },
 
-    { q:"স্বাধীন ভারতের প্রথম রাষ্ট্রপতি কে ছিলেন?",
-      o:["জওহরলাল নেহরু","ড. রাজেন্দ্র প্রসাদ","ড. সর্বপল্লী রাধাকৃষ্ণণ","সর্দার প্যাটেল"],
-      a:1,
-      e:"ড. রাজেন্দ্র প্রসাদ স্বাধীন ভারতের প্রথম রাষ্ট্রপতি (১৯৫০–১৯৬২)। নেহরু ছিলেন প্রথম প্রধানমন্ত্রী।" },
+    { q:"বিশ্বের সর্বোচ্চ পর্বতশৃঙ্গ কোনটি?", o:["কাঞ্চনজঙ্ঘা","মাউন্ট এভারেস্ট","K2","কিলিমাঞ্জারো"], a:1,
+      e:"মাউন্ট এভারেস্টের উচ্চতা ৮,৮৪৮.৮৬ মিটার — বিশ্বের সর্বোচ্চ শৃঙ্গ।" },
+    { q:"সাধারণভাবে বিশ্বের দীর্ঘতম নদী কোনটি?", o:["আমাজন","নীলনদ","গঙ্গা","ইয়াংসি"], a:1,
+      e:"নীলনদ প্রায় ৬,৬৫০ কিমি দীর্ঘ। আমাজনকে নিয়ে বিতর্ক থাকলেও বহু সূত্রে নীলনদই দীর্ঘতম।" },
+    { q:"পৃথিবীর সবচেয়ে বড় উষ্ণ মরুভূমি কোনটি?", o:["থর","সাহারা","গোবি","কালাহারি"], a:1,
+      e:"সাহারা (Sahara) উত্তর আফ্রিকায় — সবচেয়ে বড় উষ্ণ মরুভূমি।" },
+    { q:"পৃথিবীতে মহাদেশ কতটি?", o:["৫","৬","৭","৮"], a:2,
+      e:"এশিয়া, আফ্রিকা, উত্তর আমেরিকা, দক্ষিণ আমেরিকা, অ্যান্টার্কটিকা, ইউরোপ ও অস্ট্রেলিয়া — মোট ৭টি।" },
+    { q:"ভারতে বর্তমানে রাজ্য কতটি?", o:["২৫","২৮","২৯","৩০"], a:1,
+      e:"ভারতে ২৮টি রাজ্য ও ৮টি কেন্দ্রশাসিত অঞ্চল আছে।" },
+    { q:"অলিম্পিক গেমস কত বছর অন্তর হয়?", o:["২","৩","৪","৫"], a:2,
+      e:"গ্রীষ্মকালীন অলিম্পিক প্রতি ৪ বছরে একবার হয়।" },
+    { q:"ক্রিকেটে এক ওভারে কতটি বল হয়?", o:["৪","৫","৬","৮"], a:2,
+      e:"এক ওভারে ৬টি বৈধ বল হয়।" },
+    { q:"ফুটবলে এক দলে কতজন খেলোয়াড় মাঠে থাকে?", o:["৯","১০","১১","১২"], a:2,
+      e:"প্রতি দলে ১১ জন করে খেলোয়াড় মাঠে থাকে, একজন গোলকিপার সহ।" },
+    { q:"ভারতীয় মুদ্রার নাম কী?", o:["টাকা (রুপি)","দিনার","রিয়াল","ইয়েন"], a:0,
+      e:"ভারতীয় মুদ্রা ভারতীয় রুপি (₹), এক রুপি = ১০০ পয়সা।" },
 
-    { q:"পানির রাসায়নিক সংকেত কী?",
-      o:["CO₂","H₂O","O₂","NaCl"],
-      a:1,
-      e:"পানির সংকেত H₂O — দুটি হাইড্রোজেন পরমাণু ও একটি অক্সিজেন পরমাণু।" },
+    { q:"এক কিলোগ্রামে কত গ্রাম?", o:["১০০","৫০০","১০০০","১০,০০০"], a:2,
+      e:"১ কিলোগ্রাম = ১০০০ গ্রাম।" },
+    { q:"এক ডজনে কত হয়?", o:["১০","১২","২০","২৪"], a:1,
+      e:"এক ডজন = ১২টি।" },
+    { q:"রোমান সংখ্যায় ১০ কীভাবে লেখা হয়?", o:["V","X","L","C"], a:1,
+      e:"রোমান সংখ্যায় X = ১০, V = ৫, L = ৫০, C = ১০০।" },
+    { q:"কম্পিউটারের 'মস্তিষ্ক' বলা হয় কোনটিকে?", o:["RAM","CPU","হার্ডডিস্ক","মনিটর"], a:1,
+      e:"CPU (Central Processing Unit) নির্দেশনা প্রক্রিয়া করে, তাই একে কম্পিউটারের মস্তিষ্ক বলা হয়।" },
+    { q:"WWW-এর পূর্ণরূপ কী?", o:["World Wide Web","World Web Wide","Web World Wide","Wide World Web"], a:0,
+      e:"WWW = World Wide Web, টিম বার্নার্স-লি ১৯৮৯ সালে এটি তৈরি করেন।" },
+    { q:"এক বাইটে কত বিট?", o:["৪","৮","১৬","৩২"], a:1,
+      e:"১ বাইট = ৮ বিট।" },
+    { q:"সূর্যের আলো পৃথিবীতে পৌঁছাতে কত সময় লাগে (প্রায়)?", o:["৮ সেকেন্ড","৮ মিনিট","৮ ঘণ্টা","৮ দিন"], a:1,
+      e:"প্রায় ৮ মিনিট ২০ সেকেন্ড — সূর্য থেকে আলোর গতি সেকেন্ডে ৩ লক্ষ কিমি।" },
+    { q:"আয়তনে সবচেয়ে বড় মহাদেশ কোনটি?", o:["আফ্রিকা","এশিয়া","ইউরোপ","অস্ট্রেলিয়া"], a:1,
+      e:"এশিয়া সবচেয়ে বড় ও জনবহুল মহাদেশ।" },
+    { q:"জাতিসংঘের সদর দপ্তর কোথায়?", o:["জেনেভা","নিউইয়র্ক","প্যারিস","লন্ডন"], a:1,
+      e:"জাতিসংঘের প্রধান কার্যালয় নিউইয়র্কে; জেনেভায় ইউরোপীয় দপ্তর আছে।" },
+    { q:"ভারতের সংসদের নিম্নকক্ষের নাম কী?", o:["রাজ্যসভা","লোকসভা","বিধানসভা","সুপ্রিম কোর্ট"], a:1,
+      e:"লোকসভা সংসদের নিম্নকক্ষ, রাজ্যসভা উচ্চকক্ষ।" },
 
-    { q:"সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?",
-      o:["শুক্র","বুধ","মঙ্গল","পৃথিবী"],
-      a:1,
-      e:"বুধ (Mercury) সূর্যের সবচেয়ে কাছের গ্রহ। তবে সবচেয়ে উষ্ণ গ্রহ শুক্র, ঘন বায়ুমণ্ডলের গ্রিনহাউস প্রভাবের কারণে।" }
+    { q:"রবীন্দ্রনাথ ঠাকুর কোন সালে নোবেল পুরস্কার পান?", o:["১৯১১","১৯১৩","১৯১৫","১৯১৯"], a:1,
+      e:"১৯১৩ সালে 'গীতাঞ্জলি'র ইংরেজি অনুবাদের জন্য সাহিত্যে নোবেল পান — তিনিই প্রথম ভারতীয় নোবেলজয়ী।" },
+    { q:"ভারতের জাতীয় সংগীতের রচয়িতা কে?", o:["বঙ্কিমচন্দ্র চট্টোপাধ্যায়","রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম","শরৎচন্দ্র চট্টোপাধ্যায়"], a:1,
+      e:"'জনগণমন-অধিনায়ক জয় হে' রবীন্দ্রনাথ ঠাকুরের রচনা, ১৯৫০ সালে জাতীয় সংগীত হিসেবে গৃহীত।" },
+    { q:"'বন্দে মাতরম্' কে লিখেছেন?", o:["রবীন্দ্রনাথ ঠাকুর","বঙ্কিমচন্দ্র চট্টোপাধ্যায়","কাজী নজরুল ইসলাম","মাইকেল মধুসূদন দত্ত"], a:1,
+      e:"বঙ্কিমচন্দ্র চট্টোপাধ্যায়ের 'আনন্দমঠ' উপন্যাস থেকে 'বন্দে মাতরম্' নেওয়া — এটি জাতীয় গান।" },
+    { q:"'গীতাঞ্জলি' কার রচনা?", o:["রবীন্দ্রনাথ ঠাকুর","কাজী নজরুল ইসলাম","শরৎচন্দ্র চট্টোপাধ্যায়","জীবনানন্দ দাশ"], a:0,
+      e:"'গীতাঞ্জলি' রবীন্দ্রনাথ ঠাকুরের কাব্যগ্রন্থ, এই বইয়ের জন্যই তিনি নোবেল পান।" },
+    { q:"'হাওয়া মহল' কোন শহরে অবস্থিত?", o:["জয়পুর","আগ্রা","উদয়পুর","জোধপুর"], a:0,
+      e:"হাওয়া মহল রাজস্থানের জয়পুরে — জয়পুরকে 'গোলাপি শহর'ও বলা হয়।" },
+    { q:"আয়তনে ভারতের সবচেয়ে বড় রাজ্য কোনটি?", o:["মধ্যপ্রদেশ","রাজস্থান","মহারাষ্ট্র","উত্তরপ্রদেশ"], a:1,
+      e:"আয়তনে রাজস্থান সবচেয়ে বড়; জনসংখ্যায় সবচেয়ে বড় উত্তরপ্রদেশ।" },
+    { q:"আয়তনে ভারতের সবচেয়ে ছোট রাজ্য কোনটি?", o:["সিকিম","গোয়া","ত্রিপুরা","মণিপুর"], a:1,
+      e:"গোয়া আয়তনে সবচেয়ে ছোট রাজ্য; জনসংখ্যায় সবচেয়ে ছোট সিকিম।" },
+    { q:"ভারতের দীর্ঘতম নদী কোনটি (ভারতের ভিতরে প্রবাহ)?", o:["যমুনা","গঙ্গা","ব্রহ্মপুত্র","গোদাবরী"], a:1,
+      e:"গঙ্গা ভারতের দীর্ঘতম নদী এবং ২০০৮ সালে জাতীয় নদী ঘোষিত হয়।" },
+    { q:"সুন্দরবন কোন রাজ্যে অবস্থিত?", o:["ওড়িশা","পশ্চিমবঙ্গ","আসাম","কেরালা"], a:1,
+      e:"সুন্দরবন পশ্চিমবঙ্গের দক্ষিণে, গঙ্গা-ব্রহ্মপুত্রের বদ্বীপে — রয়েল বেঙ্গল টাইগারের আবাস।" },
+    { q:"পৃথিবীর সবচেয়ে বড় দ্বীপ কোনটি?", o:["গ্রিনল্যান্ড","মাদাগাস্কার","বোর্নিও","নিউগিনি"], a:0,
+      e:"গ্রিনল্যান্ড সবচেয়ে বড় দ্বীপ (অস্ট্রেলিয়া মহাদেশ হিসেবে ধরা হয়)।" },
+    { q:"সূর্যের শক্তির মূল উৎস কী?", o:["নিউক্লিয়ার ফিউশন","নিউক্লিয়ার ফিশন","অগ্নিদাহন","তেজস্ক্রিয় ক্ষয়"], a:0,
+      e:"সূর্যের কেন্দ্রে হাইড্রোজেন পরমাণু মিলে হিলিয়াম তৈরি হয় — এই নিউক্লিয়ার ফিউশনে বিপুল শক্তি বেরোয়।" },
+    { q:"সমুদ্রপৃষ্ঠে পানি কত ডিগ্রি সেলসিয়াসে ফোটে?", o:["৯০","১০০","১১০","১২০"], a:1,
+      e:"সমুদ্রপৃষ্ঠে পানির স্ফুটনাঙ্ক ১০০°C; উচ্চতায় কমে যায়।" },
+    { q:"ভারতের জাতীয় ফল কোনটি?", o:["আম","কলা","আপেল","পেয়ারা"], a:0,
+      e:"আম (Mango) ভারতের জাতীয় ফল — 'ফলের রাজা' বলা হয়।" }
   ];
 
-  var TIME_LIMIT = 20; // seconds per question
+  var ROUND = 10;          // প্রতি রাউন্ডে কতটি প্রশ্ন
+  var TIME_LIMIT = 20;     // প্রতি প্রশ্নে কত সেকেন্ড
+  var SEEN_KEY = "bq_seen_v1";
 
-  /* ---------- helpers ---------- */
+  /* ================= helpers ================= */
   var BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
-  function bn(n){
-    return String(n).replace(/[0-9]/g, function(d){ return BN[+d]; });
-  }
+  function bn(n){ return String(n).replace(/[0-9]/g, function(d){ return BN[+d]; }); }
   function $(id){ return document.getElementById(id); }
+  function shuffle(arr){
+    for (var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
 
-  /* ---------- state ---------- */
-  var idx = 0, score = 0, answered = false, timeLeft = TIME_LIMIT;
+  /* ---- পুরোনো প্রশ্ন এড়ানোর জন্য localStorage ---- */
+  function getSeen(){
+    try {
+      var raw = localStorage.getItem(SEEN_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e){ return []; }
+  }
+  function setSeen(arr){
+    try { localStorage.setItem(SEEN_KEY, JSON.stringify(arr)); } catch (e){}
+  }
+
+  /* এক রাউন্ডের প্রশ্ন বাছাই: আগে আসা প্রশ্ন বাদ, ভাণ্ডার শেষ হলে নতুন সাইকেল */
+  function pickRound(n){
+    var all = [];
+    for (var i = 0; i < QUESTIONS.length; i++) all.push(i);
+
+    var seen = getSeen().filter(function(i){ return i >= 0 && i < QUESTIONS.length; });
+    var fresh = shuffle(all.filter(function(i){ return seen.indexOf(i) === -1; }));
+    var chosen, newSeen;
+
+    if (fresh.length >= n){
+      chosen = fresh.slice(0, n);
+      newSeen = seen.concat(chosen);            // পুরোনো তালিকার সঙ্গে যোগ
+    } else if (fresh.length === 0){
+      chosen = shuffle(all.slice()).slice(0, n); // সব দেখা হয়ে গেছে → নতুন সাইকেল
+      newSeen = chosen.slice();
+    } else {
+      var rest = shuffle(all.filter(function(i){ return fresh.indexOf(i) === -1; }));
+      chosen = fresh.concat(rest.slice(0, n - fresh.length));
+      newSeen = chosen.slice();                 // নতুন সাইকেল শুরু
+    }
+
+    setSeen(newSeen);
+    return chosen.map(function(i){ return QUESTIONS[i]; });
+  }
+
+  /* ================= state ================= */
+  var round = [], idx = 0, score = 0, answered = false, timeLeft = TIME_LIMIT;
   var tick = null, totalTime = 0;
 
   var elOpts = $("opts"), elQ = $("qText"), elExp = $("exp"), elExpText = $("expText"),
@@ -294,11 +434,11 @@
 
   function render(){
     answered = false;
-    var item = QUESTIONS[idx];
+    var item = round[idx];
 
     elQ.textContent = item.q;
-    elProg.textContent = "প্রশ্ন " + bn(idx + 1) + " / " + bn(QUESTIONS.length);
-    elProgBar.style.width = ((idx) / QUESTIONS.length * 100) + "%";
+    elProg.textContent = "প্রশ্ন " + bn(idx + 1) + " / " + bn(round.length);
+    elProgBar.style.width = (idx / round.length * 100) + "%";
 
     elOpts.innerHTML = "";
     item.o.forEach(function(text, i){
@@ -316,7 +456,7 @@
     elExpText.textContent = "";
     elVerdict.textContent = "";
     elNext.disabled = true;
-    elNext.textContent = (idx === QUESTIONS.length - 1) ? "ফলাফল দেখুন" : "পরের প্রশ্ন →";
+    elNext.textContent = (idx === round.length - 1) ? "ফলাফল দেখুন" : "পরের প্রশ্ন →";
     elHint.textContent = "একটি উত্তর বেছে নিন";
 
     startTimer();
@@ -329,16 +469,10 @@
     tick = setInterval(function(){
       timeLeft--;
       paintTimer();
-      if (timeLeft <= 0){
-        stopTimer();
-        timeUp();
-      }
+      if (timeLeft <= 0){ stopTimer(); timeUp(); }
     }, 1000);
   }
-
-  function stopTimer(){
-    if (tick){ clearInterval(tick); tick = null; }
-  }
+  function stopTimer(){ if (tick){ clearInterval(tick); tick = null; } }
 
   function paintTimer(){
     elTimerText.textContent = bn(Math.max(timeLeft, 0));
@@ -349,15 +483,21 @@
   function lockOptions(){
     Array.prototype.forEach.call(elOpts.children, function(btn){
       btn.disabled = true;
-      btn.classList.add("locked");
     });
   }
 
+  function revealRight(){
+    var right = elOpts.querySelector('[data-i="' + round[idx].a + '"]');
+    if (right && !right.classList.contains("correct")){
+      right.classList.add("correct");
+      right.querySelector(".mark").textContent = "✓";
+    }
+  }
+
   function showExplanation(ok){
-    var item = QUESTIONS[idx];
     elVerdict.textContent = ok ? "✓ সঠিক উত্তর!" : "✗ ভুল উত্তর";
     elVerdict.className = "verdict " + (ok ? "ok" : "no");
-    elExpText.textContent = " " + item.e;
+    elExpText.textContent = " " + round[idx].e;
     elExp.className = "exp show";
   }
 
@@ -366,10 +506,7 @@
     answered = true;
     stopTimer();
 
-    var item = QUESTIONS[idx];
-    var ok = (i === item.a);
-
-    // mark the clicked one
+    var ok = (i === round[idx].a);
     if (ok){
       btn.classList.add("correct");
       btn.querySelector(".mark").textContent = "✓";
@@ -378,15 +515,8 @@
       btn.classList.add("wrong");
       btn.querySelector(".mark").textContent = "✗";
     }
+    revealRight();
 
-    // always reveal the right answer in green
-    var right = elOpts.querySelector('[data-i="' + item.a + '"]');
-    if (right && !right.classList.contains("correct")){
-      right.classList.add("correct");
-      right.querySelector(".mark").textContent = "✓";
-    }
-
-    // fade the rest
     Array.prototype.forEach.call(elOpts.children, function(b){
       if (!b.classList.contains("correct") && !b.classList.contains("wrong")) b.classList.add("dim");
     });
@@ -394,7 +524,6 @@
     elScore.textContent = "স্কোর " + bn(score);
     lockOptions();
     showExplanation(ok);
-
     elNext.disabled = false;
     elHint.textContent = ok ? "সঠিক! এগিয়ে চলুন" : "ঠিক উত্তরটি সবুজে দেখানো হলো";
   }
@@ -403,19 +532,14 @@
     if (answered) return;
     answered = true;
 
-    var item = QUESTIONS[idx];
-    var right = elOpts.querySelector('[data-i="' + item.a + '"]');
-    if (right){
-      right.classList.add("correct");
-      right.querySelector(".mark").textContent = "✓";
-    }
+    revealRight();
     Array.prototype.forEach.call(elOpts.children, function(b){
       if (!b.classList.contains("correct")) b.classList.add("dim");
     });
 
     elVerdict.textContent = "⏱ সময় শেষ!";
     elVerdict.className = "verdict no";
-    elExpText.textContent = " " + item.e;
+    elExpText.textContent = " " + round[idx].e;
     elExp.className = "exp show";
 
     lockOptions();
@@ -426,11 +550,8 @@
   function next(){
     totalTime += (TIME_LIMIT - Math.max(timeLeft, 0));
     idx++;
-    if (idx >= QUESTIONS.length){
-      finish();
-    } else {
-      render();
-    }
+    if (idx >= round.length) finish();
+    else render();
   }
 
   function finish(){
@@ -440,12 +561,11 @@
     $("footBlock").style.display = "none";
     $("resultBlock").classList.add("show");
 
-    var total = QUESTIONS.length;
+    var total = round.length;
     var pct = Math.round(score / total * 100);
 
     $("ringVal").innerHTML = bn(score) + " / " + bn(total) + "<small>" + bn(pct) + "% সঠিক</small>";
-    $("ring").style.background =
-      "conic-gradient(var(--accent) " + (pct * 3.6) + "deg, var(--line) 0deg)";
+    $("ring").style.background = "conic-gradient(var(--accent) " + (pct * 3.6) + "deg, var(--line) 0deg)";
 
     $("stOk").textContent = bn(score);
     $("stNo").textContent = bn(total - score);
@@ -459,11 +579,15 @@
     $("rTitle").textContent = title;
     $("rSub").textContent = sub;
 
+    var left = QUESTIONS.length - getSeen().length;
+    $("poolInfo").innerHTML = "ভাণ্ডারে মোট <b>" + bn(QUESTIONS.length) + "</b>টি প্রশ্ন · পরের রাউন্ডে নতুন প্রশ্ন আসবে";
     elScore.textContent = "স্কোর " + bn(score) + " / " + bn(total);
   }
 
   function restart(){
+    stopTimer();
     idx = 0; score = 0; totalTime = 0; answered = false; timeLeft = TIME_LIMIT;
+    round = pickRound(ROUND);
     elScore.textContent = "স্কোর ০";
     $("resultBlock").classList.remove("show");
     $("qBlock").style.display = "";
@@ -476,6 +600,46 @@
   elNext.addEventListener("click", next);
   $("restartBtn").addEventListener("click", restart);
 
+  /* ================= PWA: install + service worker ================= */
+  var deferred = null, installBar = $("installBar"), installBtn = $("installBtn");
+  var isStandalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+
+  function isIOS(){
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  }
+
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    installBar.classList.add("show");
+  });
+
+  installBtn.addEventListener("click", function(){
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function(){ deferred = null; installBar.classList.remove("show"); });
+  });
+
+  window.addEventListener("appinstalled", function(){
+    installBar.classList.remove("show");
+    deferred = null;
+  });
+
+  if (!isStandalone && isIOS()){
+    installBar.classList.add("show");
+    installBtn.style.display = "none";
+    $("iosTip").style.display = "block";
+  }
+
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){ /* offline cache ছাড়াও অ্যাপ চলবে */ });
+    });
+  }
+
+  /* ================= start ================= */
+  round = pickRound(ROUND);
   render();
 })();
 </script>
