@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0f172a" />
+<title>বাংলা কুইজ — GK Quiz</title>
+<style>
+  :root{
+    --bg:#0f172a;
+    --bg2:#111f3d;
+    --card:#ffffff;
+    --ink:#0f172a;
+    --muted:#64748b;
+    --line:#e2e8f0;
+    --accent:#4f46e5;
+    --accent-soft:#eef2ff;
+    --green:#16a34a;
+    --green-soft:#e8f8ee;
+    --red:#dc2626;
+    --red-soft:#fdeaea;
+    --amber:#f59e0b;
+    --radius:18px;
+    --shadow:0 18px 45px rgba(2,6,23,.28);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Noto Sans Bengali","Hind Siliguri","Baloo Da 2","Segoe UI",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 620px at 12% -10%, #233a7a 0%, transparent 55%),
+      radial-gradient(900px 520px at 100% 0%, #16305e 0%, transparent 50%),
+      linear-gradient(180deg,var(--bg) 0%, var(--bg2) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+    min-height:100dvh;
+  }
+  .shell{width:100%;max-width:520px}
+
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    border:1px solid rgba(255,255,255,.12);
+  }
+
+  /* ---------- top bar ---------- */
+  .top{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:10px;padding:14px 16px 10px;
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;letter-spacing:.2px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+  .score{
+    font-size:13px;font-weight:700;color:var(--accent);
+    background:var(--accent-soft);padding:6px 12px;border-radius:999px;white-space:nowrap;
+  }
+
+  /* ---------- progress + timer ---------- */
+  .meta{padding:0 16px}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:7px}
+  .timer-wrap{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .timer-wrap.warn{color:var(--amber)}
+  .timer-wrap.danger{color:var(--red)}
+  .bar{height:6px;border-radius:999px;background:var(--line);overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6366f1,#8b5cf6);border-radius:999px;transition:width .35s ease}
+  .tbar{margin-top:7px;height:4px}
+  .tbar > i{background:linear-gradient(90deg,#22c55e,#eab308,#ef4444);transition:width .25s linear}
+
+  /* ---------- question ---------- */
+  .q{padding:16px}
+  .qnum{font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.4px;margin-bottom:6px}
+  .qtext{font-size:19px;line-height:1.55;font-weight:700;margin:0 0 14px}
+
+  .opts{display:grid;gap:9px}
+  .opt{
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;
+    font-family:inherit;font-size:15.5px;line-height:1.4;font-weight:600;color:var(--ink);
+    background:#f8fafc;border:1.5px solid var(--line);border-radius:13px;
+    padding:12px 13px;cursor:pointer;
+    transition:background .18s,border-color .18s,transform .08s,color .18s;
+  }
+  .opt:active{transform:scale(.985)}
+  .opt .key{
+    flex:0 0 26px;height:26px;border-radius:8px;background:#fff;border:1.5px solid var(--line);
+    display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:800;color:var(--muted);
+  }
+  .opt .mark{margin-left:auto;font-weight:800;font-size:16px;opacity:0;transition:opacity .18s}
+  .opt:disabled{cursor:default}
+
+  /* locked states */
+  .opt.correct{background:var(--green-soft);border-color:var(--green);color:#0b5c2e}
+  .opt.correct .key{background:var(--green);border-color:var(--green);color:#fff}
+  .opt.correct .mark{opacity:1;color:var(--green)}
+  .opt.wrong{background:var(--red-soft);border-color:var(--red);color:#8a1b1b}
+  .opt.wrong .key{background:var(--red);border-color:var(--red);color:#fff}
+  .opt.wrong .mark{opacity:1;color:var(--red)}
+  .opt.dim{opacity:.55}
+  .opt.locked:hover{background:inherit}
+
+  /* ---------- explanation ---------- */
+  .exp{
+    margin-top:12px;padding:11px 13px;border-radius:12px;
+    background:#f1f5f9;border-left:4px solid var(--accent);
+    font-size:13.8px;line-height:1.6;color:#334155;
+    display:none;
+  }
+  .exp.show{display:block;animation:pop .22s ease}
+  .exp b{color:var(--ink)}
+  .verdict{font-weight:800;display:block;margin-bottom:3px}
+  .verdict.ok{color:var(--green)}
+  .verdict.no{color:var(--red)}
+  @keyframes pop{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  /* ---------- footer / next ---------- */
+  .foot{display:flex;align-items:center;gap:10px;padding:0 16px 16px}
+  .hint{font-size:12px;color:var(--muted);flex:1}
+  .btn{
+    font-family:inherit;font-size:15px;font-weight:700;border:none;cursor:pointer;
+    padding:12px 20px;border-radius:12px;color:#fff;
+    background:linear-gradient(135deg,#4f46e5,#7c3aed);
+    box-shadow:0 8px 20px rgba(79,70,229,.32);
+    transition:opacity .18s,transform .08s;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+
+  /* ---------- result ---------- */
+  .result{padding:26px 20px 24px;text-align:center;display:none}
+  .result.show{display:block;animation:pop .3s ease}
+  .ring{
+    width:132px;height:132px;margin:4px auto 14px;border-radius:50%;
+    display:grid;place-items:center;position:relative;
+    background:conic-gradient(var(--accent) 0deg, var(--line) 0deg);
+    transition:background .6s ease;
+  }
+  .ring::after{
+    content:"";position:absolute;inset:11px;border-radius:50%;background:#fff;z-index:0;
+  }
+  .ring .val{position:relative;z-index:1;font-size:27px;font-weight:800;letter-spacing:-.5px;text-align:center}
+  .ring .val small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .rtitle{font-size:21px;font-weight:800;margin:0 0 4px}
+  .rsub{font-size:14px;color:var(--muted);margin:0 0 18px;line-height:1.55}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+  .stat{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:10px 6px}
+  .stat b{display:block;font-size:18px}
+  .stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+  .stat.g b{color:var(--green)} .stat.r b{color:var(--red)} .stat.b b{color:var(--accent)}
+  .result .btn{width:100%}
+
+  /* ---------- stamp ---------- */
+  .stamp{
+    text-align:center;font-size:11px;color:#94a3b8;margin-top:12px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.3px;
+  }
+  @media (max-width:380px){
+    .qtext{font-size:17.5px}
+    .opt{font-size:14.5px}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="card" id="card">
+
+    <!-- top -->
+    <div class="top">
+      <div class="brand"><span class="dot"></span>বাংলা কুইজ</div>
+      <div class="score" id="scoreChip">স্কোর ০</div>
+    </div>
+
+    <!-- meta -->
+    <div class="meta" id="metaBlock">
+      <div class="meta-row">
+        <span id="progressText">প্রশ্ন ১ / ১০</span>
+        <span class="timer-wrap" id="timerWrap">⏱ <span id="timerText">২০</span> সে.</span>
+      </div>
+      <div class="bar"><i id="progBar"></i></div>
+      <div class="bar tbar"><i id="timeBar" style="width:100%"></i></div>
+    </div>
+
+    <!-- question -->
+    <div class="q" id="qBlock">
+      <div class="qnum" id="qCat">সাধারণ জ্ঞান</div>
+      <h1 class="qtext" id="qText">প্রশ্ন লোড হচ্ছে…</h1>
+      <div class="opts" id="opts"></div>
+      <div class="exp" id="exp"><span class="verdict" id="verdict"></span><span id="expText"></span></div>
+    </div>
+
+    <!-- footer -->
+    <div class="foot" id="footBlock">
+      <span class="hint" id="hintText">একটি উত্তর বেছে নিন</span>
+      <button class="btn" id="nextBtn" disabled>পরের প্রশ্ন →</button>
+    </div>
+
+    <!-- result -->
+    <div class="result" id="resultBlock">
+      <div class="ring" id="ring"><div class="val" id="ringVal">০</div></div>
+      <h2 class="rtitle" id="rTitle">দারুণ!</h2>
+      <p class="rsub" id="rSub"></p>
+      <div class="stats">
+        <div class="stat g"><b id="stOk">০</b><span>সঠিক</span></div>
+        <div class="stat r"><b id="stNo">০</b><span>ভুল</span></div>
+        <div class="stat b"><b id="stTime">০</b><span>সেকেন্ড</span></div>
+      </div>
+      <button class="btn" id="restartBtn">আবার শুরু করুন</button>
+    </div>
+
+  </div>
+  <div class="stamp">build v1.0.0 · 2026-12-23</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- questions ---------- */
+  var QUESTIONS = [
+    { q:"ভারতের জাতীয় পাখি কোনটি?",
+      o:["ময়ূর","কোকিল","টিয়া","বক"],
+      a:0,
+      e:"ভারতের জাতীয় পাখি ময়ূর (Peacock), ১৯৬৩ সালে এটিকে জাতীয় পাখির স্বীকৃতি দেওয়া হয়।" },
+
+    { q:"সৌরজগতের সবচেয়ে বড় গ্রহ কোনটি?",
+      o:["শনি","বৃহস্পতি","নেপচুন","পৃথিবী"],
+      a:1,
+      e:"বৃহস্পতি (Jupiter) সৌরজগতের সবচেয়ে বড় গ্রহ — এর ভর বাকি সব গ্রহের মিলিত ভরের প্রায় আড়াই গুণ।" },
+
+    { q:"তাজমহল কোন শহরে অবস্থিত?",
+      o:["দিল্লি","জয়পুর","আগ্রা","লখনউ"],
+      a:2,
+      e:"তাজমহল উত্তরপ্রদেশের আগ্রা শহরে, যমুনা নদীর তীরে অবস্থিত। শাহজাহান মমতাজ মহলের স্মৃতিতে এটি নির্মাণ করেন।" },
+
+    { q:"এক কিলোমিটারে কত মিটার?",
+      o:["১০০","১০০০","১০,০০০","১০০০০০"],
+      a:1,
+      e:"১ কিলোমিটার = ১০০০ মিটার। আর ১ কিলোমিটার = ০.৬২১ মাইল (প্রায়)।" },
+
+    { q:"কোন নদীকে 'বাংলার দুঃখ' বলা হয়?",
+      o:["গঙ্গা","দামোদর","হুগলি","তিস্তা"],
+      a:1,
+      e:"দামোদর নদীকে 'বাংলার দুঃখ' বলা হয়, কারণ বর্ষায় এর বন্যায় বিস্তর ক্ষতি হত। পরে দামোদর ভ্যালি কর্পোরেশন গড়ে ওঠে।" },
+
+    { q:"মানবদেহের সবচেয়ে বড় অঙ্গ কোনটি?",
+      o:["যকৃত","মস্তিষ্ক","ত্বক","ফুসফুস"],
+      a:2,
+      e:"ত্বক (Skin) মানবদেহের সবচেয়ে বড় অঙ্গ। ভিতরের সবচেয়ে বড় অঙ্গ হলো যকৃত (Liver)।" },
+
+    { q:"বিশ্বের সবচেয়ে বড় মহাসাগর কোনটি?",
+      o:["আটলান্টিক","ভারত","প্রশান্ত","উত্তর"],
+      a:2,
+      e:"প্রশান্ত মহাসাগর (Pacific Ocean) সবচেয়ে বড় ও গভীরতম মহাসাগর — পৃথিবীর মোট জলভাগের প্রায় অর্ধেক।" },
+
+    { q:"স্বাধীন ভারতের প্রথম রাষ্ট্রপতি কে ছিলেন?",
+      o:["জওহরলাল নেহরু","ড. রাজেন্দ্র প্রসাদ","ড. সর্বপল্লী রাধাকৃষ্ণণ","সর্দার প্যাটেল"],
+      a:1,
+      e:"ড. রাজেন্দ্র প্রসাদ স্বাধীন ভারতের প্রথম রাষ্ট্রপতি (১৯৫০–১৯৬২)। নেহরু ছিলেন প্রথম প্রধানমন্ত্রী।" },
+
+    { q:"পানির রাসায়নিক সংকেত কী?",
+      o:["CO₂","H₂O","O₂","NaCl"],
+      a:1,
+      e:"পানির সংকেত H₂O — দুটি হাইড্রোজেন পরমাণু ও একটি অক্সিজেন পরমাণু।" },
+
+    { q:"সূর্যের সবচেয়ে কাছের গ্রহ কোনটি?",
+      o:["শুক্র","বুধ","মঙ্গল","পৃথিবী"],
+      a:1,
+      e:"বুধ (Mercury) সূর্যের সবচেয়ে কাছের গ্রহ। তবে সবচেয়ে উষ্ণ গ্রহ শুক্র, ঘন বায়ুমণ্ডলের গ্রিনহাউস প্রভাবের কারণে।" }
+  ];
+
+  var TIME_LIMIT = 20; // seconds per question
+
+  /* ---------- helpers ---------- */
+  var BN = ["০","১","২","৩","৪","৫","৬","৭","৮","৯"];
+  function bn(n){
+    return String(n).replace(/[0-9]/g, function(d){ return BN[+d]; });
+  }
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- state ---------- */
+  var idx = 0, score = 0, answered = false, timeLeft = TIME_LIMIT;
+  var tick = null, totalTime = 0;
+
+  var elOpts = $("opts"), elQ = $("qText"), elExp = $("exp"), elExpText = $("expText"),
+      elVerdict = $("verdict"), elNext = $("nextBtn"), elHint = $("hintText"),
+      elScore = $("scoreChip"), elProg = $("progressText"), elProgBar = $("progBar"),
+      elTimeBar = $("timeBar"), elTimerText = $("timerText"), elTimerWrap = $("timerWrap");
+
+  var KEYS = ["ক","খ","গ","ঘ"];
+
+  function render(){
+    answered = false;
+    var item = QUESTIONS[idx];
+
+    elQ.textContent = item.q;
+    elProg.textContent = "প্রশ্ন " + bn(idx + 1) + " / " + bn(QUESTIONS.length);
+    elProgBar.style.width = ((idx) / QUESTIONS.length * 100) + "%";
+
+    elOpts.innerHTML = "";
+    item.o.forEach(function(text, i){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "opt";
+      b.setAttribute("data-i", i);
+      b.innerHTML = '<span class="key">' + KEYS[i] + '</span><span class="txt"></span><span class="mark"></span>';
+      b.querySelector(".txt").textContent = text;
+      b.addEventListener("click", function(){ choose(i, b); });
+      elOpts.appendChild(b);
+    });
+
+    elExp.className = "exp";
+    elExpText.textContent = "";
+    elVerdict.textContent = "";
+    elNext.disabled = true;
+    elNext.textContent = (idx === QUESTIONS.length - 1) ? "ফলাফল দেখুন" : "পরের প্রশ্ন →";
+    elHint.textContent = "একটি উত্তর বেছে নিন";
+
+    startTimer();
+  }
+
+  function startTimer(){
+    stopTimer();
+    timeLeft = TIME_LIMIT;
+    paintTimer();
+    tick = setInterval(function(){
+      timeLeft--;
+      paintTimer();
+      if (timeLeft <= 0){
+        stopTimer();
+        timeUp();
+      }
+    }, 1000);
+  }
+
+  function stopTimer(){
+    if (tick){ clearInterval(tick); tick = null; }
+  }
+
+  function paintTimer(){
+    elTimerText.textContent = bn(Math.max(timeLeft, 0));
+    elTimeBar.style.width = Math.max(0, (timeLeft / TIME_LIMIT) * 100) + "%";
+    elTimerWrap.className = "timer-wrap" + (timeLeft <= 5 ? " danger" : (timeLeft <= 10 ? " warn" : ""));
+  }
+
+  function lockOptions(){
+    Array.prototype.forEach.call(elOpts.children, function(btn){
+      btn.disabled = true;
+      btn.classList.add("locked");
+    });
+  }
+
+  function showExplanation(ok){
+    var item = QUESTIONS[idx];
+    elVerdict.textContent = ok ? "✓ সঠিক উত্তর!" : "✗ ভুল উত্তর";
+    elVerdict.className = "verdict " + (ok ? "ok" : "no");
+    elExpText.textContent = " " + item.e;
+    elExp.className = "exp show";
+  }
+
+  function choose(i, btn){
+    if (answered) return;
+    answered = true;
+    stopTimer();
+
+    var item = QUESTIONS[idx];
+    var ok = (i === item.a);
+
+    // mark the clicked one
+    if (ok){
+      btn.classList.add("correct");
+      btn.querySelector(".mark").textContent = "✓";
+      score++;
+    } else {
+      btn.classList.add("wrong");
+      btn.querySelector(".mark").textContent = "✗";
+    }
+
+    // always reveal the right answer in green
+    var right = elOpts.querySelector('[data-i="' + item.a + '"]');
+    if (right && !right.classList.contains("correct")){
+      right.classList.add("correct");
+      right.querySelector(".mark").textContent = "✓";
+    }
+
+    // fade the rest
+    Array.prototype.forEach.call(elOpts.children, function(b){
+      if (!b.classList.contains("correct") && !b.classList.contains("wrong")) b.classList.add("dim");
+    });
+
+    elScore.textContent = "স্কোর " + bn(score);
+    lockOptions();
+    showExplanation(ok);
+
+    elNext.disabled = false;
+    elHint.textContent = ok ? "সঠিক! এগিয়ে চলুন" : "ঠিক উত্তরটি সবুজে দেখানো হলো";
+  }
+
+  function timeUp(){
+    if (answered) return;
+    answered = true;
+
+    var item = QUESTIONS[idx];
+    var right = elOpts.querySelector('[data-i="' + item.a + '"]');
+    if (right){
+      right.classList.add("correct");
+      right.querySelector(".mark").textContent = "✓";
+    }
+    Array.prototype.forEach.call(elOpts.children, function(b){
+      if (!b.classList.contains("correct")) b.classList.add("dim");
+    });
+
+    elVerdict.textContent = "⏱ সময় শেষ!";
+    elVerdict.className = "verdict no";
+    elExpText.textContent = " " + item.e;
+    elExp.className = "exp show";
+
+    lockOptions();
+    elNext.disabled = false;
+    elHint.textContent = "সময় শেষ — সঠিক উত্তরটি দেখুন";
+  }
+
+  function next(){
+    totalTime += (TIME_LIMIT - Math.max(timeLeft, 0));
+    idx++;
+    if (idx >= QUESTIONS.length){
+      finish();
+    } else {
+      render();
+    }
+  }
+
+  function finish(){
+    stopTimer();
+    $("qBlock").style.display = "none";
+    $("metaBlock").style.display = "none";
+    $("footBlock").style.display = "none";
+    $("resultBlock").classList.add("show");
+
+    var total = QUESTIONS.length;
+    var pct = Math.round(score / total * 100);
+
+    $("ringVal").innerHTML = bn(score) + " / " + bn(total) + "<small>" + bn(pct) + "% সঠিক</small>";
+    $("ring").style.background =
+      "conic-gradient(var(--accent) " + (pct * 3.6) + "deg, var(--line) 0deg)";
+
+    $("stOk").textContent = bn(score);
+    $("stNo").textContent = bn(total - score);
+    $("stTime").textContent = bn(totalTime);
+
+    var title, sub;
+    if (pct === 100){ title = "পারফেক্ট স্কোর!"; sub = "সবগুলো উত্তর সঠিক। অসাধারণ!"; }
+    else if (pct >= 80){ title = "দারুণ হয়েছে!"; sub = "প্রায় সবই ঠিক — আরেকবার দিলে ১০০% হয়ে যাবে।"; }
+    else if (pct >= 50){ title = "ভালো চেষ্টা!"; sub = "আরও একটু পড়াশোনা করলে স্কোর আরও বাড়বে।"; }
+    else { title = "আরেকবার চেষ্টা করুন"; sub = "চিন্তা নেই — আবার খেলে অনেক কিছু শেখা যায়।"; }
+    $("rTitle").textContent = title;
+    $("rSub").textContent = sub;
+
+    elScore.textContent = "স্কোর " + bn(score) + " / " + bn(total);
+  }
+
+  function restart(){
+    idx = 0; score = 0; totalTime = 0; answered = false; timeLeft = TIME_LIMIT;
+    elScore.textContent = "স্কোর ০";
+    $("resultBlock").classList.remove("show");
+    $("qBlock").style.display = "";
+    $("metaBlock").style.display = "";
+    $("footBlock").style.display = "";
+    elProgBar.style.width = "0%";
+    render();
+  }
+
+  elNext.addEventListener("click", next);
+  $("restartBtn").addEventListener("click", restart);
+
+  render();
+})();
+</script>
+</body>
+</html>
